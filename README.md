@@ -1,17 +1,18 @@
-# NLPpj1: ML, DL, and BERT for BBC News Text Classification
+
+# **NLPpj1: BBC News Text Classification with ML, DL, and BERT**
 
 ## Overview
 
-This project presents a **comparative study of text classification methods** on the **BBC News dataset**, covering three major paradigms in Natural Language Processing:
+This project presents a **systematic comparative study of text classification approaches** on the **BBC News dataset**, covering three major paradigms in Natural Language Processing:
 
-* **Traditional Machine Learning**
-  Bag-of-Words (BoW) / TF-IDF with classical classifiers
-* **Deep Learning**
-  Word2Vec-based neural networks
+* **Traditional Machine Learning (ML)**
+  Bag-of-Words (BoW) and TF-IDF with classical classifiers
+* **Deep Learning (DL)**
+  Word2Vec-based neural network models
 * **Transformer-based Models**
-  BERT fine-tuning
+  Fine-tuned BERT with attention visualization
 
-The task is formulated as a **5-class multi-class text classification problem**, aiming to systematically analyze performance differences across different model families.
+The task is formulated as a **5-class multi-class text classification problem**, and the goal is to analyze **performance, strengths, and failure modes** across different model families.
 
 ---
 
@@ -19,33 +20,63 @@ The task is formulated as a **5-class multi-class text classification problem**,
 
 ```text
 .
-├── BBC_txt_Cls/
+├── BBC_ML/
 │   ├── src/
-│   ├── bow/
-│   └── tfidf/
-│   Traditional machine learning baselines
-│   (BoW / TF-IDF + classical classifiers)
+│   │   ├── clean.py
+│   │   ├── config.py
+│   │   ├── dataio.py
+│   │   ├── evaluate.py
+│   │   ├── features.py
+│   │   ├── run_ml.py
+│   │   ├── train_ml.py
+│   │   └── utils.py
+│   ├── result/
+│   │   ├── reports/
+│   │   │   ├── bow/
+│   │   │   └── tfidf/
+│   │   └── error_repo/
+│   │       ├── error_repo_bow*.json
+│   │       └── error_repo_tfidf*.json
+│   └── feature_analysis.ipynb
+│   Traditional ML baselines (BoW / TF-IDF + classical classifiers)
 │
 ├── BBC_DL/
 │   ├── src/
-│   ├── checkpoints/
+│   │   ├── config.py
+│   │   ├── data.py
+│   │   ├── embeddings.py
+│   │   ├── models.py
+│   │   ├── train.py
+│   │   ├── train_utils.py
+│   │   └── trainer.py
 │   └── outputs/
-│   Deep learning models with Word2Vec embeddings
+│       ├── eval_*.json
+│       └── metrics_*.json
+│   Deep learning models using Word2Vec embeddings
 │   (ANN / CNN / RNN / LSTM)
 │
 ├── BBC_Bert/
 │   ├── src/
-│   ├── checkpoints/
+│   │   ├── config.py
+│   │   ├── data.py
+│   │   ├── train.py
+│   │   └── evaluate.py
 │   ├── outputs/
-│   └── bertviz_repo/
+│   │   ├── eval_bert.json
+│   │   └── metrics_bert.json
+│   ├── bertviz_repo/
+│   └── vis_bert.py
 │   Transformer-based model using BERT
-│   (fine-tuning, evaluation, visualization)
+│   (fine-tuning, evaluation, attention visualization)
 │
-├── result/
-│   Aggregated evaluation metrics (JSON files)
+├── EDA/
+│   └── BBC_EDA.ipynb
+│   Exploratory data analysis
 │
 ├── data/
-│   Dataset files (user-provided, optional)
+│   ├── bbc_text_cls.csv
+│   └── splits/
+│       └── splits.json
 │
 ├── requirements.txt
 └── README.md
@@ -55,7 +86,7 @@ The task is formulated as a **5-class multi-class text classification problem**,
 
 ## Environment Setup
 
-It is recommended to create and activate a clean Python environment before running the experiments.
+It is recommended to create and activate a clean Python environment before running any experiments.
 
 ```bash
 conda create -n nlp python=3.10 -y
@@ -65,11 +96,11 @@ pip install -r requirements.txt
 
 ---
 
-## How to Run
+## How to Run Experiments
 
 ### 1. Traditional Machine Learning (BoW / TF-IDF)
 
-Run all traditional machine learning baselines, including:
+Run all traditional ML baselines, including:
 
 * Logistic Regression
 * Linear SVM
@@ -81,31 +112,51 @@ cd BBC_ML
 python -m src.run_ml
 ```
 
-**Output examples**
+#### Outputs
+
+Metrics are saved to:
 
 ```text
-bow/linear_svm_metrics.json
-bow/logistic_regression_metrics.json
-bow/naive_bayes_metrics.json
-bow/random_forest_metrics.json
-tfidf/linear_svm_metrics.json
-tfidf/logistic_regression_metrics.json
-tfidf/naive_bayes_metrics.json
-tfidf/random_forest_metrics.json
+BBC_ML/result/reports/
+├── bow/
+│   ├── linear_svm_metrics.json
+│   ├── logistic_regression_metrics.json
+│   ├── naive_bayes_metrics.json
+│   └── random_forest_metrics.json
+└── tfidf/
+    ├── linear_svm_metrics.json
+    ├── logistic_regression_metrics.json
+    ├── naive_bayes_metrics.json
+    └── random_forest_metrics.json
 ```
 
-Each JSON file contains:
+Each metrics file includes:
 
 * Accuracy
 * Macro Precision / Recall / F1-score
-* AUC
+* AUC (OVR, macro)
 * Confusion Matrix
+
+#### Error Analysis (ML)
+
+Misclassified samples are automatically recorded in:
+
+```text
+BBC_ML/result/error_repo/
+```
+
+Each JSON file corresponds to one model and contains:
+
+* `text`: original news article
+* `truth`: ground-truth label
+* `predict`: predicted label
+* `confidence`: model confidence for the predicted class
 
 ---
 
 ### 2. Deep Learning (Word2Vec + ANN / CNN / RNN / LSTM)
 
-Deep learning models are trained using **Word2Vec embeddings**.
+Deep learning models are trained using **pretrained Word2Vec embeddings**.
 
 ```bash
 cd BBC_DL
@@ -117,20 +168,14 @@ cd BBC_DL
 python -m src.train --model ann
 ```
 
-After training, the **best-performing model checkpoint** is **automatically saved** to:
+Available models:
 
-```text
-BBC_DL/checkpoints/best_ann.pth
-```
+* `ann`
+* `cnn`
+* `rnn`
+* `lstm`
 
-Available model options and corresponding checkpoints:
-
-* `ann`  → `best_ann.pth`
-* `cnn`  → `best_cnn.pth`
-* `rnn`  → `best_rnn.pth`
-* `lstm` → `best_lstm.pth`
-
-> The checkpoint is saved automatically during training based on validation performance.
+The best-performing checkpoint is saved automatically during training.
 
 #### Evaluation
 
@@ -138,23 +183,17 @@ Available model options and corresponding checkpoints:
 python -m src.evaluate --model ann
 ```
 
-Evaluation metrics and confusion matrices are saved as JSON files in:
+Evaluation results are saved to:
 
 ```text
 BBC_DL/outputs/
 ```
 
-**Example DL results (ANN)**
-
-* Accuracy: **0.9506**
-* Macro Precision / Recall / F1: **0.9505 / 0.9511 / 0.9500**
-* AUC: **0.9964**
-
 ---
 
 ### 3. Transformer-Based Model (BERT)
 
-Fine-tune and evaluate a **BERT-based classifier** on the BBC News dataset.
+Fine-tune and evaluate a **BERT-based classifier**.
 
 ```bash
 cd BBC_Bert
@@ -166,30 +205,29 @@ cd BBC_Bert
 python -m src.train
 ```
 
-After training, the **best BERT checkpoint** is automatically saved to:
-
-```text
-BBC_Bert/checkpoints/best_bert.pth
-```
-
 #### Evaluation
 
 ```bash
 python -m src.evaluate
 ```
 
-Main evaluation output:
+Main output files:
 
 ```text
-eval_bert.json
+BBC_Bert/outputs/
+├── eval_bert.json
+└── metrics_bert.json
 ```
 
-**Example BERT results**
+#### Attention Visualization
 
-* Loss: **0.0673**
-* Accuracy: **0.9820**
-* Macro Precision / Recall / F1: **0.9823 / 0.9820 / 0.9821**
-* AUC: **0.9995**
+BERT attention patterns can be visualized using **BertViz**:
+
+```bash
+python vis_bert.py
+```
+
+This enables qualitative inspection of token-level attention behaviors.
 
 ---
 
@@ -208,27 +246,38 @@ All models are evaluated using:
 
 ## Dataset
 
-BBC News Dataset (Kaggle):
-
+**BBC News Dataset** (Kaggle):
 [https://www.kaggle.com/datasets/hgultekin/bbcnewsarchive](https://www.kaggle.com/datasets/hgultekin/bbcnewsarchive)
 
-> The dataset is **not included** in this repository.
-> Please download it manually and place it under `data/`, or modify dataset paths accordingly.
+The dataset is placed under:
 
----
+```text
+data/bbc_text_cls.csv
+```
 
-## Model Checkpoints (`.pth` Files)
+Train/test splits are stored in:
 
-* Model checkpoints are **generated automatically during training**.
-* `.pth` files are **not tracked by Git** and are **excluded from GitHub**.
-* To reproduce results, users should re-run the training scripts locally.
-* Checkpoints are only required for inference or evaluation without retraining.
+```text
+data/splits/splits.json
+```
 
 ---
 
 ## Reproducibility Notes
 
-* Ensure consistent dataset paths and preprocessing across ML, DL, and BERT modules.
-* Random seeds can be fixed in training scripts for reproducibility.
-* Datasets and checkpoints are intentionally excluded from version control following standard ML research practices.
+* Fixed random seeds are used for ML experiments.
+* Train/test splits are cached for consistent comparison.
+* Model outputs and checkpoints are excluded from version control.
+* Error repositories enable systematic qualitative analysis of model failures.
+
+---
+
+## Notes
+
+* This project follows standard ML research practices:
+
+  * code versioned
+  * data and outputs separated
+  * results reproducible via scripts
+* The repository is designed for **coursework, experimentation, and research extension**.
 

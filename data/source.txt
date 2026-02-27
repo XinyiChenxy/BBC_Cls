@@ -1,0 +1,1 @@
+https://www.kaggle.com/datasets/hgultekin/bbcnewsarchive?select=bbc-news-data.csv

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
+
 @dataclass(frozen=True)
 class Config:
     project_root: Path = Path(__file__).resolve().parents[2]
@@ -11,8 +12,10 @@ class Config:
     dataset_csv: Path = data_dir / "bbc_text_cls.csv"
 
     # output
-    result_dir: Path = project_root / "result"
+    result_root: Path = Path(__file__).resolve().parents[1]
+    result_dir: Path = result_root / "result"
     reports_dir: Path = result_dir / "reports"
+    error_dir: Path = result_dir / "error_repo"   # ✅ 修正成 Path
 
     # reproducibility
     seed: int = 42
